@@ -353,3 +353,25 @@ tr.click:hover td { background: var(--surface-2); }
 .rarrow svg { width: 20px; height: 20px; display: block; overflow: visible; }
 .rarrow path { fill: #fff; stroke: #111; stroke-width: 1.2; stroke-linejoin: round; }
 .rarrow.faint { opacity: 0.4; }
+
+/* ---- home: Delhi right now */
+.home { max-width: 760px; margin: 28px auto 0; }
+.pulse-big { display: flex; align-items: baseline; gap: 14px; margin: 4px 0 10px; }
+.pulse-big .v { font-size: 44px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.pulse h3 { margin-top: 14px; }
+.hot-list { display: flex; flex-direction: column; gap: 6px; }
+.hot-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--surface-2); border: 0; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.hot-row:hover { outline: 1px solid var(--ink-3); }
+.hot-row .rno { min-width: 52px; font-size: 15px; }
+.hot-txt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.hot-txt > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trust { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.onphone { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.onphone > div { flex: 1; min-width: 240px; }
+.onphone .primary { text-decoration: none; }
+@media (max-width: 600px) {
+  .hot-txt > span:first-child { white-space: normal; }
+  .hot-row { gap: 10px; }
+  .hot-row .rno { min-width: 40px; }
+  .pulse-big .v { font-size: 36px; }
+}

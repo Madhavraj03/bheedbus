@@ -859,6 +859,48 @@ async function loadWaStatus() {
   if (st) $("#wastat").textContent = st.configured ? `✅ Live on WhatsApp${st.number ? " · +" + st.number : ""}` : "Not connected to WhatsApp yet · see docs/WHATSAPP_SETUP.md";
 }
 
+// ================================================================ home: Delhi right now, why trust it, on your phone
+function delhiNow() {  // the hour and day type in Delhi, whatever the viewer's clock says
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "numeric", hourCycle: "h23", weekday: "short" }).formatToParts(new Date());
+  const get = (t) => f.find((x) => x.type === t).value;
+  return { hour: +get("hour"), day: ["Sat", "Sun"].includes(get("weekday")) ? "weekend" : "weekday" };
+}
+async function loadHome() {
+  const now = delhiNow(), h = Math.min(22, Math.max(5, now.hour));
+  const [sum, al, sh] = await Promise.all([api("/api/operator/summary"), api(`/api/alerts?day=${now.day}&hour=${h}`).catch(() => null),
+    api("/api/share").catch(() => ({}))]);
+  // weekday share of bus-hours crowded or packed, for 05:00 to 22:00
+  const cs = Object.fromEntries(sum.crowded_share_by_hour.map((v, i) => [i + 5, v])), hrs = Object.keys(cs).map(Number);
+  const peak = hrs.reduce((a, b) => (cs[b] > cs[a] ? b : a), hrs[0]), ho = sum.holdout;
+  const pct = (v) => Math.round(v * 100) + "%";
+  const busiest = (al?.alerts || []).slice(0, 4).map((a) => `
+    <button class="hot-row" data-route="${esc(a.route)}" data-h="${a.hour}">
+      <b class="rno">${esc(a.route.replace(/(UP|DOWN)$/, ""))}</b>
+      <span class="hot-txt"><span>${esc(a.from)} → ${esc(a.to)}</span><span class="muted">${a.occupancy_pct}% full on its busiest stretch · ${a.pax_per_hour} riders/h</span></span>
+      ${crowdPill(a.level)}</button>`).join("");
+  $("#home").innerHTML = `
+  <div class="card pulse">
+    <div class="card-h"><div><h2>Delhi buses right now</h2>
+      <p class="muted">${hh(h)} in Delhi · a typical weekday at this hour</p></div></div>
+    <div class="pulse-big"><span class="v">${pct(cs[h])}</span><span class="muted">of bus-hours are crowded or packed now.<br>Busiest at ${hh(peak)} (${pct(cs[peak])}).</span></div>
+    <div id="homechart"></div>
+    ${busiest ? `<h3>Busiest right now</h3><div class="hot-list">${busiest}</div>` : ""}
+  </div>
+  <div class="trust">
+    <div class="kpi"><div class="v">2.56M</div><div class="l">real October 2026 e-tickets, ${sum.routes.toLocaleString()} route directions</div></div>
+    <div class="kpi"><div class="v good">r = ${ho.pearson_r_route_hour_peak_flow.toFixed(2)}</div><div class="l">predicting a held-out week from the other three</div></div>
+    <div class="kpi"><div class="v good">${pct(ho.level_agreement_all)}</div><div class="l">of route-hours get the same crowding level in the held-out week</div></div>
+    <div class="kpi"><div class="v">−48%</div><div class="l">Dussehra found in the tickets alone, with no holiday calendar</div></div>
+  </div>
+  <div class="card onphone">
+    <div><h2>Ask on your phone</h2><p class="muted">The same planner on Telegram: type, tap, send a voice note in Hindi or Hinglish, or share your location to start from the nearest stop.</p></div>
+    ${sh.telegram_url ? `<a class="primary" href="${esc(sh.telegram_url)}" target="_blank" rel="noopener">Open the Telegram bot</a>` : ""}
+  </div>`;
+  xyChart($("#homechart"), { xs: hrs, xlab: hh, every: innerWidth < 600 ? 4 : 3, H: 150, W: innerWidth < 600 ? 380 : 760, ymin: 0, yfmt: (v) => Math.round(v * 100) + "%",
+    bars: hrs.map((i) => ({ v: cs[i], color: i === h ? "var(--accent)" : "var(--wait)", tip: `<b>${hh(i)}</b><br>${pct(cs[i])} of bus-hours crowded or packed` })) });
+  $$("#home .hot-row").forEach((b) => (b.onclick = () => openRoute(b.dataset.route, null, null, +b.dataset.h)));
+}
+
 // ================================================================ boot
 (async function boot() {
   const i = await api("/api/info");
@@ -873,4 +915,5 @@ async function loadWaStatus() {
   if (qs.get("route")) { $("#rq").value = qs.get("route"); setHour(+qs.get("h") || 9); }
   showTab(["trip", "routes", "city", "ops", "about"].includes(tab) ? tab : "trip");
   plan();
+  loadHome().catch((e) => console.warn("home:", e));
 })();

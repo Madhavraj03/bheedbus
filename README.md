@@ -1,8 +1,26 @@
-# 🚌 BheedBus: crowding-aware journey planner for Delhi buses
+# 🚌 BheedBus: how full is your bus?
 
-Transport Stack Hackathon 2026 · Problem 2 / Phase 1.
+**A crowding-aware journey planner for Delhi buses, built from 2.56 million real e-tickets.**
 
-BheedBus turns one month of e-ticket data into crowding estimates by route, stretch and hour. It shows those estimates next to every journey option, so commuters can choose between **faster** and **more comfortable** trips. Operators can see **where extra buses would help most**.
+BheedBus turns one month of e-ticket data into crowding estimates for every stretch of every route, every hour. It shows them next to every journey option, with your **chance of getting a seat**, so riders can choose between **faster** and **more comfortable** trips. Operators can see **where one extra bus would help most**.
+
+**[💬 Telegram bot](https://t.me/bheedbus_delhi_bot)** · **[📄 Technical note](docs/TECHNICAL_NOTE.md)** · **[▶ Run it](#run-it)**
+
+![BheedBus trip planner: two options with crowding along every stretch and the chance of a seat](submission/screens/trip.png)
+
+| | |
+|---|---|
+| **2.56M** | real October 2026 e-tickets, 2,259 route directions, no timetable needed |
+| **r = 0.97** | predicting a held-out week of route-hour peak load from the other three |
+| **90%** | of route-hours get the same crowding level in the held-out week |
+| **−7.8%** | crowded passenger-minutes in the morning peak by moving 40 of ~6,800 buses |
+| **4 of 4** | October festivals found in the tickets alone, with no holiday calendar |
+
+| Route map, coloured by crowding | Delhi, hour by hour |
+|---|---|
+| ![Route 433 on the map at 9 am, coloured by crowding, with arrows for the direction of travel](submission/screens/routes.png) | ![Every bus stretch in Delhi at 8 am, coloured by how full buses usually are](submission/screens/city.png) |
+
+Built for Transport Stack Hackathon 2026 (Problem 2) and Code for Change 2026.
 
 ## Run it
 
